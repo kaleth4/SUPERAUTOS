@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ferrari - Cambiar Color</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #000, #111);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      transition: all 1s ease;
+      font-family: 'Orbitron', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Partículas flotantes para impacto */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(255,0,0,0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: float 20s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-100vh); }
+    }
+
+    .container {
+      display: flex;
+      gap: 50px;
+      z-index: 1;
+      animation: fadeIn 2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .car {
+      width: 300px;
+      cursor: pointer;
+      filter: drop-shadow(0 0 20px rgba(255, 0, 0, 0.8));
+      transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .car:hover {
+      transform: scale(1.15) rotateY(10deg);
+      filter: drop-shadow(0 0 40px rgba(255, 255, 255, 1));
+    }
+
+    .car img {
+      width: 100%;
+      border-radius: 20px;
+      display: block;
+      transition: all 0.8s ease;
+    }
+
+    /* Efecto al seleccionar */
+    .selected {
+      transform: scale(1.2) rotateY(15deg);
+      filter: drop-shadow(0 0 50px rgba(255, 255, 255, 1)) brightness(1.2);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { filter: drop-shadow(0 0 50px rgba(255, 255, 255, 1)); }
+      50% { filter: drop-shadow(0 0 70px rgba(255, 255, 255, 1.5)); }
+    }
+
+    /* Colores para filtro de autos */
+    .red img { filter: drop-shadow(0 0 25px #ff0000) hue-rotate(0deg); }
+    .blue img { filter: drop-shadow(0 0 25px #0077ff) hue-rotate(180deg); }
+    .black img { filter: drop-shadow(0 0 25px #333) grayscale(0.5); }
+
+    /* Texto dinámico */
+    .title {
+      position: fixed;
+      top: 20px;
+      width: 100%;
+      text-align: center;
+      color: white;
+      font-size: 3rem;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+      user-select: none;
+      animation: glow 2s ease-in-out infinite alternate;
+      z-index: 2;
+    }
+
+    @keyframes glow {
+      0% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.8); }
+      100% { text-shadow: 0 0 30px rgba(255, 255, 255, 1); }
+    }
+
+    .subtitle {
+      position: fixed;
+      bottom: 100px;
+      width: 100%;
+      text-align: center;
+      color: white;
+      font-size: 1.5rem;
+      opacity: 0;
+      transition: opacity 1s ease;
+      z-index: 2;
+    }
+
+    .buy-button {
+      position: fixed;
+      bottom: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(45deg, #ff0000, #ff6600);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.5s ease;
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+      z-index: 2;
+    }
+
+    .buy-button:hover {
+      transform: translateX(-50%) scale(1.1);
+      box-shadow: 0 0 40px rgba(255, 0, 0, 1);
+    }
+  </style>
+</head>
+<body>
+
+<div class="title">Elige tu Ferrari</div>
+<div class="subtitle" id="subtitle">¡Siente la velocidad!</div>
+
+<div class="container">
+  <div class="car red" data-color="linear-gradient(135deg, #b90000, #ff3333)" data-glow="255, 0, 0" data-text="Poder Rojo">
+    <img src="red.png" alt="Ferrari Rojo" />
+  </div>
+  <div class="car blue" data-color="linear-gradient(135deg, #0033aa, #0077ff)" data-glow="0, 119, 255" data-text="Elegancia Azul">
+    <img src="blue.png" alt="Ferrari Azul" />
+  </div>
+  <div class="car black" data-color="linear-gradient(135deg, #111111, #333333)" data-glow="51, 51, 51" data-text="Misterio Negro">
+    <img src="black.png" alt="Ferrari Negro" />
+  </div>
+</div>
+
+<button class="buy-button" id="buyButton">Comprar Ahora</button>
+
+<script>
+  const cars = document.querySelectorAll('.car');
+  const body = document.body;
+  const subtitle = document.getElementById('subtitle');
+  const buyButton = document.getElementById('buyButton');
+
+  function setColor(color, glow, text) {
+    body.style.background = color;
+    subtitle.textContent = text;
+    subtitle.style.opacity = 1;
+    setTimeout(() => subtitle.style.opacity = 0, 3000); // Oculta después de 3s
+  }
+
+  cars.forEach(car => {
+    car.addEventListener('click', () => {
+      // Quitar seleccionado de todos
+      cars.forEach(c => c.classList.remove('selected'));
+      // Añadir seleccionado a este
+      car.classList.add('selected');
+
+      // Cambiar color fondo y efecto
+      const color = car.getAttribute('data-color');
+      const glow = car.getAttribute('data-glow');
+      const text = car.getAttribute('data-text');
+      body.style.transition = 'all 1s ease';
+      setColor(color, glow, text);
+
+      // Efecto glow pulsante
+      cars.forEach(c => {
+        const img = c.querySelector('img');
+        if (c === car) {
+          img.style.filter = `drop-shadow(0 0 40px rgba(${glow}, 1)) brightness(1.3)`;
+        } else {
+          img.style.filter = `drop-shadow(0 0 10px rgba(255,255,255,0.2)) brightness(0.8)`;
+        }
+      });
+    });
+
+    // Efecto turbo con clic prolongado
+    let timeout;
+    car.addEventListener('mousedown', () => {
+      timeout = setTimeout(() => {
+        car.style.animation = 'pulse 0.5s infinite';
+        alert('¡Modo Turbo Activado!');
+      }, 1000);
+    });
+    car.addEventListener('mouseup', () => {
+      clearTimeout(timeout);
+      car.style.animation = '';
+    });
+  });
+
+  // Por defecto seleccionamos el rojo
+  cars[0].click();
+
+  // Botón de compra
+  buyButton.addEventListener('click', () => {
+    alert('¡Gracias por elegir Ferrari! Redirigiendo a compra...');
+    // Aquí puedes agregar redirección: window.location.href = 'https://ferrari.com';
+  });
+</script>
+
+</body>
+</html>
